@@ -244,8 +244,10 @@ raw_eeg.plot_sensors(show_names=True)
 
 ```python
 # 波形をプロット（10秒分を表示）
-raw_eeg.plot(duration=10, n_channels=20)
+raw_eeg.plot(duration=10, n_channels=20);
 ```
+
+なお、Notebookではセルの最後の式の戻り値が自動表示されるため、`.plot(...)` の行末にセミコロン `;` を付けないと同じ図が2つ表示されます。図が2つ出ても内容は同じもので、違いはありません。このテキストでは図を表示する行の末尾に `;` を付けています。
 
 見るポイント：
 
@@ -256,7 +258,7 @@ raw_eeg.plot(duration=10, n_channels=20)
 額と後頭部だけを取り出して比べると、違いが分かりやすくなります。
 
 ```python
-raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10)
+raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10);
 ```
 
 ### 3.2 開眼と閉眼でα波を比べる
@@ -265,8 +267,8 @@ raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10)
 開眼と閉眼の後頭部波形を見比べてみましょう。
 
 ```python
-raw_open.copy().pick(["O1", "O2"]).plot(duration=10)    # 開眼
-raw_closed.copy().pick(["O1", "O2"]).plot(duration=10)  # 閉眼
+raw_open.copy().pick(["O1", "O2"]).plot(duration=10);    # 開眼
+raw_closed.copy().pick(["O1", "O2"]).plot(duration=10);  # 閉眼
 ```
 
 閉眼の方が、規則的な波（α波）が目立つはずです。
