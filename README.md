@@ -6,7 +6,7 @@ Kaggleでの機械学習の基礎を土台に、信号処理と脳波の基礎�
 ## 内容
 
 - [勉強計画（6段階）](study-plan.md) — 全体のロードマップ
-- [第1段階テキスト：脳波の基礎とMNE-Python入門](stage1-textbook.md) — 脳波の発生メカニズム（視床-皮質ループ、Ag/AgCl電極の界面など）と、PhysioNet公開データを使ったMNE-Pythonの演習
+- [第1段階テキスト：脳波の基礎とMNE-Python入門](stage1-textbook.md)（[PDF版](eeg-stage1-textbook.pdf)） — 脳波の発生メカニズム（視床-皮質ループ、Ag/AgCl電極の界面など）と、PhysioNet公開データを使ったMNE-Pythonの演習
 
 ## 環境
 
