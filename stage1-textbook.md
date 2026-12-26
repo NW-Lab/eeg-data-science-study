@@ -207,6 +207,8 @@ as the default EEGBCI dataset path in the mne-python config [y]/n?
 
 > なお、MNE付属サンプルデータのEEGチャンネル名は `EEG 001` のような番号表記で、Fp1やO1といった名前では選べません。そのため、このテキストでは上記の公開データを使います。
 
+ダウンロードされるファイルは `S001R01.edf` のような名前です。`.edf` は脳波などの生体信号の標準形式EDFで、`S001` が被験者番号、`R01` が記録の種類を表します。詳しくは[付録：脳波データのファイル形式とファイル名](appendix-file-formats.md)を参照してください。
+
 ```python
 import mne
 from mne.channels import make_standard_montage
