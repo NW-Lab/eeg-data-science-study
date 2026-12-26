@@ -233,7 +233,7 @@ print(len(raw_eeg.ch_names))   # チャンネル数
 電極の配置も確認できます。
 
 ```python
-raw_eeg.plot_sensors(ch_names=True)
+raw_eeg.plot_sensors(show_names=True)
 ```
 
 ---
