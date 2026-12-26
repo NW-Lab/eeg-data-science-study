@@ -166,14 +166,28 @@ cd ~/eeg-study && source .venv/bin/activate
 
 パッケージを追加するときは、常に `pip install ...` ではなく `uv pip install ...` と読み替えます。
 
-動作確認：
+### 2.3 Notebookの起動と動作確認
+
+演習はNotebook（JupyterLab）で行います。波形やグラフを表示しながら、少しずつコードを変えて結果を確認できるためです。
+
+仮想環境を有効化してから起動します。
+
+```bash
+cd ~/eeg-study
+source .venv/bin/activate
+jupyter lab
+```
+
+ブラウザが開いたら、新規Notebookを作成してください。普段VS Codeを使っている場合は、VS Codeで `.ipynb` ファイルを開き、カーネルに `.venv` のPythonを選ぶ形でも同じことができます。
+
+動作確認として、Notebookのセルで次を実行し、バージョン番号が表示されれば準備完了です。
 
 ```python
 import mne
 print(mne.__version__)
 ```
 
-### 2.3 公開データの読み込み
+### 2.4 公開データの読み込み
 
 練習には、PhysioNetの公開データ「EEG Motor Movement/Imagery Dataset」を使います。
 64チャンネルの脳波で、チャンネル名がFp1、Cz、O1などの標準名になっています。
