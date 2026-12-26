@@ -155,7 +155,7 @@ uv venv --python 3.12
 source .venv/bin/activate
 
 # 4. 必要なライブラリを入れる（pipではなく uv pip）
-uv pip install mne numpy scipy matplotlib scikit-learn jupyterlab
+uv pip install mne numpy scipy matplotlib scikit-learn jupyterlab ipywidgets
 ```
 
 以後、ターミナルを開くたびにまず仮想環境を有効化してください。
@@ -191,7 +191,19 @@ print(mne.__version__)
 
 練習には、PhysioNetの公開データ「EEG Motor Movement/Imagery Dataset」を使います。
 64チャンネルの脳波で、チャンネル名がFp1、Cz、O1などの標準名になっています。
-被験者1の、開眼安静（run 1）と閉眼安静（run 2）を読み込みます。初回のみ自動ダウンロードされますが、1ファイル約1.3MBで、MNE付属のサンプルデータ（約1.5GB）よりずっと小さく済みます。初回に保存先の確認（`Do you want to set the path... [y]/n?`）が出たら、Enterを押してください。
+被験者1の、開眼安静（run 1）と閉眼安静（run 2）を読み込みます。初回のみ自動ダウンロードされますが、1ファイル約1.3MBで、MNE付属のサンプルデータ（約1.5GB）よりずっと小さく済みます。
+
+初回実行時は、Notebookのセル下に次のような確認が表示されます。
+
+```text
+Do you want to set the path:
+    /Users/<ユーザー名>/mne_data
+as the default EEGBCI dataset path in the mne-python config [y]/n?
+```
+
+これは「データの保存先を既定として記録しますか」という確認です。入力欄に `y` と入れてEnterを押してください（何も入れずEnterでも `y` 扱いです）。次回からはこの確認は出ません。
+
+なお、ダウンロード中に `TqdmWarning: IProgress not found` という警告が出ることがありますが、これは進捗バーの表示に関する警告で、データの読み込み自体には影響ありません。`ipywidgets` を入れておくと表示されなくなります（2.2節のインストール手順に含めています）。
 
 > なお、MNE付属サンプルデータのEEGチャンネル名は `EEG 001` のような番号表記で、Fp1やO1といった名前では選べません。そのため、このテキストでは上記の公開データを使います。
 
