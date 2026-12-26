@@ -257,8 +257,12 @@ raw_eeg.plot(duration=10, n_channels=20);
 
 額と後頭部だけを取り出して比べると、違いが分かりやすくなります。
 
+このとき、波形が上下に重なって見にくい場合は、縦軸のスケールを広げてください。`scalings=dict(eeg=100e-6)` は「100マイクロボルトを1目盛りの大きさにする」という指定です。このデータは未フィルタで振幅が大きい（標準偏差で約70マイクロボルト）ため、既定のスケールでは波形がはみ出して重なってしまいます。数値を大きくするほど波形は小さく表示されます。
+
+なお、図の上に `For automatic theme detection, "darkdetect" has to be installed!` と出ることがありますが、これは表示テーマの自動判定に関する案内で、波形表示には影響ありません。消したい場合は `uv pip install darkdetect` を実行してください。
+
 ```python
-raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10);
+raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));
 ```
 
 ### 3.2 開眼と閉眼でα波を比べる
@@ -267,8 +271,8 @@ raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10);
 開眼と閉眼の後頭部波形を見比べてみましょう。
 
 ```python
-raw_open.copy().pick(["O1", "O2"]).plot(duration=10);    # 開眼
-raw_closed.copy().pick(["O1", "O2"]).plot(duration=10);  # 閉眼
+raw_open.copy().pick(["O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));    # 開眼
+raw_closed.copy().pick(["O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));  # 閉眼
 ```
 
 閉眼の方が、規則的な波（α波）が目立つはずです。
