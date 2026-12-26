@@ -8,6 +8,8 @@ Kaggleでの機械学習の基礎を土台に、信号処理と脳波の基礎�
 - [勉強計画（6段階）](study-plan.md) — 全体のロードマップ
 - [第1段階テキスト：脳波の基礎とMNE-Python入門](stage1-textbook.md)（[PDF版](eeg-stage1-textbook.pdf)） — 脳波の発生メカニズム（視床-皮質ループ、Ag/AgCl電極の界面など）と、PhysioNet公開データを使ったMNE-Pythonの演習
 
+- [付録：脳波データのファイル形式とファイル名](appendix-file-formats.md) — EDF形式と `S001R01.edf` のようなファイル名の読み方
+
 ## 環境
 
 - Python 3.12（最新版ではなく、ライブラリ対応が安定しているバージョン）
