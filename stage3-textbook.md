@@ -51,6 +51,7 @@
 
 ```python
 import numpy as np
+import matplotlib.pyplot as plt
 import mne
 from mne.channels import make_standard_montage
 from mne.datasets import eegbci
@@ -124,8 +125,17 @@ clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
 clf.fit(X, y)
 names = [f"{band}-{ch}" for band in BANDS for ch in CH]
 coef = clf[-1].coef_[0]
-for i in np.argsort(np.abs(coef))[::-1][:10]:
+order = np.argsort(np.abs(coef))[::-1][:12]
+for i in order[:10]:
     print(names[i], round(coef[i], 2))
+
+# 数値だけでなく図でも確認する（正＝閉眼方向、負＝開眼方向）
+plt.figure(figsize=(8, 5))
+colors = ["tab:red" if coef[i] > 0 else "tab:blue" for i in order]
+plt.barh([names[i] for i in order][::-1], coef[order][::-1], color=colors[::-1])
+plt.axvline(0, color="k", linewidth=0.8)
+plt.xlabel("ロジスティック回帰の係数（正＝閉眼方向）")
+plt.tight_layout(); plt.show()
 ```
 
 ![図1：効いている特徴量 上位12（全データで学習）](eeg-figures-stage3/fig1-coef.svg)
@@ -139,8 +149,20 @@ from sklearn.model_selection import cross_val_predict
 from sklearn.metrics import confusion_matrix, classification_report
 
 pred = cross_val_predict(clf, X, y, groups=groups, cv=GroupKFold(5))
-print(confusion_matrix(y, pred))
+cm = confusion_matrix(y, pred)
+print(cm)
 print(classification_report(y, pred, target_names=["開眼", "閉眼"]))
+
+# 混同行列を図でも確認する
+fig, ax = plt.subplots(figsize=(4.5, 4))
+ax.imshow(cm, cmap="Blues")
+for i in range(2):
+    for j in range(2):
+        ax.text(j, i, cm[i, j], ha="center", va="center",
+                color="white" if cm[i, j] > cm.max() / 2 else "black")
+ax.set_xticks([0, 1], ["開眼と予測", "閉眼と予測"])
+ax.set_yticks([0, 1], ["実際は開眼", "実際は閉眼"])
+plt.tight_layout(); plt.show()
 ```
 
 ![図2：混同行列（被験者分割CV）](eeg-figures-stage3/fig2-confusion.svg)
