@@ -305,7 +305,9 @@ sig = 0.35 * rng.standard_normal(len(t))
 sig += np.where(t < 6, 1.6 * np.sin(2 * np.pi * 10 * t), 0)                    # α波
 sig += np.where((t >= 7) & (t < 13), 2.6 * np.sin(2 * np.pi * 2 * t), 0)       # 律動性δ波
 
-f, tt, Sxx = signal.spectrogram(sig, fs=fs, nperseg=256, noverlap=224)
+nperseg = 256
+f, tt, Sxx = signal.spectrogram(sig, fs=fs, nperseg=nperseg,
+                                noverlap=int(nperseg * 0.875))  # 重なりは窓長の87.5%
 print(Sxx.shape)          # (周波数ビン数, 時間フレーム数)
 print("周波数分解能(Hz):", f[1] - f[0])
 
@@ -316,7 +318,7 @@ plt.xlabel("時間（秒）")
 plt.ylabel("周波数（Hz）");
 ```
 
-`nperseg=256`（200Hzで1.28秒の窓）では周波数分解能は約0.78Hzになります（検証済み）。`nperseg` を64や1024に変えて、帯の太さと時間方向のぼやけがどう変わるか確認してみてください。これが5.2節のトレードオフの実物です。
+`nperseg=256`（200Hzで1.28秒の窓）では周波数分解能は約0.78Hzになります（検証済み）。`nperseg` を64や1024に変えて、帯の太さと時間方向のぼやけがどう変わるか確認してみてください。重なり点数 `noverlap` は窓長から計算しているので、`nperseg` だけを変えれば動きます（固定値のままだと、窓より重なりが大きくなってエラーになります）。これが5.2節のトレードオフの実物です。
 
 ### 5.4 1次元波形モデルとの使い分け
 
