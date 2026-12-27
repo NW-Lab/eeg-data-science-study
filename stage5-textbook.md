@@ -317,6 +317,7 @@ def check_response(response: str, result: dict) -> list:
     allowed = {f"{p:.2f}" for p in result["prediction"]["probabilities"].values()}
     allowed |= {f"{v:.2f}" for v in
                 result["features"]["relative_band_power"].values()}
+    allowed.add(f"{result['features']['alpha_beta_ratio']:.2f}")  # α/β比も根拠として渡す値
     for num in re.findall(r"\d+\.\d{2}", response):
         if num not in allowed:
             problems.append(f"JSONにない数値: {num}")
