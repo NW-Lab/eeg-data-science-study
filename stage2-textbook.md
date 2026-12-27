@@ -222,11 +222,14 @@ print(len(epochs_motor["left"]), len(epochs_motor["right"]))  # 8, 7
 
 ```python
 for cond in ["left", "right"]:
-    psd = epochs_motor[cond].compute_psd(fmin=8, fmax=13)
+    # エポックの既定multitaperは normalization="length" でsfreqで割らず160倍になるため "full" を明示
+    psd = epochs_motor[cond].compute_psd(fmin=8, fmax=13, method="multitaper", normalization="full")
     print(cond, "μ帯域PSD C3/C4:", psd.get_data()[:, 0].mean(), psd.get_data()[:, 1].mean())
 ```
 
-検証結果（被験者1、run 4のみ）：左想像ではC3（左運動野）よりC4が小さく、右想像では逆にC3が小さい、というERDの傾向が見えます。ただし試行数が8/7回と少ないので、数値は参考程度です。runを増やす（4, 8, 12）と安定します。これは第3段階の分類課題の土台になります。
+検証結果（被験者1、run 4のみ、単位 V²/Hz）：左想像ではC3（左運動野）約3.47×10⁻¹¹に対してC4（右運動野）約2.18×10⁻¹¹と反対側が小さく（C3/C4比1.60）、右想像ではC3約2.95×10⁻¹¹、C4約2.71×10⁻¹¹と比が1.09まで縮みます。この被験者はもともとC3が大きいため右想像でもC3＞C4のままですが、比の縮小と条件間の変化がERDの傾向と一致します。
+
+なお、エポックに対する `compute_psd` の既定はmultitaper法で、既定の `normalization="length"` はサンプリング周波数で正規化しないため、このデータ（160Hz）では値が160倍になり、V²/Hzとして読めません。上のコードのように `normalization="full"` を明示してください。連続データ（Raw）の `compute_psd` の既定はWelch法で、こちらは最初から V²/Hz です。ただし試行数が8/7回と少ないので、数値は参考程度です。runを増やす（4, 8, 12）と安定します。これは第3段階の分類課題の土台になります。
 
 ---
 

@@ -62,11 +62,13 @@ def load_run(subject, run):
     return raw
 
 # テキスト2.2節の特徴量コードを、チャンネルと変換方法を変えられるよう拡張したもの
+# エポックの compute_psd 既定（multitaper, normalization="length"）はsfreqで割らないため
+# 値が160倍（sfreq=160Hz）になる。単位を V²/Hz として正しくするため normalization="full" を明示
 # （channels=CH, mode="log" のときテキスト本文とまったく同じ）
 def extract_features(subject, run, channels=CH, mode="log"):
     raw = load_run(subject, run).filter(1, 40).pick(channels)
     epochs = mne.make_fixed_length_epochs(raw, duration=2, preload=True)
-    psd = epochs.compute_psd(fmin=1, fmax=40)
+    psd = epochs.compute_psd(fmin=1, fmax=40, method="multitaper", normalization="full")
     freqs, power = psd.freqs, psd.get_data()  # (エポック, チャンネル, 周波数)
     band_power = []
     for lo, hi in BANDS.values():
@@ -292,7 +294,7 @@ S010: 精度 0.933  混同行列 [[29, 1],  [3, 27]]
 def psd_curve(subject, run, channels=["O1", "O2"]):
     raw = load_run(subject, run).filter(1, 40).pick(channels)
     epochs = mne.make_fixed_length_epochs(raw, duration=2, preload=True)
-    psd = epochs.compute_psd(fmin=1, fmax=40)
+    psd = epochs.compute_psd(fmin=1, fmax=40, method="multitaper", normalization="full")
     return psd.freqs, psd.get_data().mean(axis=(0, 1))  # エポック・チャンネル平均
 
 for s in range(1, 11):
@@ -371,7 +373,7 @@ def extract_mi(subject):
                                       if k in ("T1", "T2")},
                             tmin=0.0, tmax=4.0, baseline=None, preload=True)
         epochs = epochs.pick(MI_CH)
-        psd = epochs.compute_psd(fmin=1, fmax=40)
+        psd = epochs.compute_psd(fmin=1, fmax=40, method="multitaper", normalization="full")
         freqs, power = psd.freqs, psd.get_data()
         def band_log_power(lo, hi):
             mask = (freqs >= lo) & (freqs < hi)

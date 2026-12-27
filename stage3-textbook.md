@@ -79,7 +79,9 @@ def load_run(subject, run):
 def extract_features(subject, run):
     raw = load_run(subject, run).filter(1, 40).pick(CH)
     epochs = mne.make_fixed_length_epochs(raw, duration=2, preload=True)
-    psd = epochs.compute_psd(fmin=1, fmax=40)
+    # エポックの既定multitaperは normalization="length" でsfreqで割らず、値が160倍になる。
+    # 単位を V²/Hz として正しくするため normalization="full" を明示する
+    psd = epochs.compute_psd(fmin=1, fmax=40, method="multitaper", normalization="full")
     freqs, power = psd.freqs, psd.get_data()  # (エポック, チャンネル, 周波数)
     feats = []
     for lo, hi in BANDS.values():
