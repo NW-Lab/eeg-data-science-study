@@ -273,6 +273,7 @@ SYSTEM_PROMPT = """あなたは脳波判定結果を説明するアシスタン�
 - 使ってよい事実は、与えられたJSONの中身だけです。JSONにない数値・所見・病名を作らないでください。
 - 医療診断はしません。「異常」「病気」などの断定表現は使わないでください。
 - 指定された断定度（assertion）に合わせた言い方をしてください。
+- probability_calibrated が false の場合、数値は「確率」や「確信度」と呼ばず「モデルのスコア」と表示してください。
 - 構成は「結論／根拠／注意点」の3部、全体で200字程度にしてください。"""
 
 def build_prompt(result: dict) -> str:
@@ -289,17 +290,19 @@ def pseudo_llm_response(result: dict) -> str:
     alpha = result["features"]["relative_band_power"]["alpha"]
     assertion = decide_assertion(result)
     evidence = f"根拠として、α帯域の相対パワーは{alpha:.2f}でした。"
+    # 未較正の値は「確率」と呼ばず「モデルのスコア」と表示する（2.3節）
+    score_word = "確率" if result["model"]["probability_calibrated"] else "モデルのスコア"
     if assertion == "abstain":
         flags = "、".join(result["quality"]["flags"]) or "データ品質の問題"
         return (f"結論：今回は判定を保留します。{evidence}"
                 f"注意点：{flags}のため、電極の付け直し後に再計測してください。")
     if assertion == "clear":
-        return (f"結論：「{label}」と判定されました（確率{top:.2f}）。{evidence}"
+        return (f"結論：「{label}」と判定されました（{score_word}{top:.2f}）。{evidence}"
                 "注意点：これは状態の目安であり、医療診断ではありません。")
     if assertion == "cautious":
-        return (f"結論：「{label}」の可能性があります（確率{top:.2f}）。{evidence}"
-                "注意点：確信度は中程度です。医療診断ではありません。")
-    return (f"結論：判断が難しい区間です（最上位は「{label}」で確率{top:.2f}）。"
+        return (f"結論：「{label}」の可能性があります（{score_word}{top:.2f}）。{evidence}"
+                "注意点：判定は中程度の強さです。医療診断ではありません。")
+    return (f"結論：判断が難しい区間です（最上位は「{label}」で{score_word}{top:.2f}）。"
             f"{evidence}注意点：もう少し長く計測すると判定しやすくなります。")
 
 # ---------- 6. 応答チェック（ハルシネーションの簡易検出） ----------
@@ -342,12 +345,12 @@ print("悪い応答のチェック:", check_response(bad, make_mock_result("clea
 
 ```text
 === clear / 断定度=clear ===
-結論：「安静」と判定されました（確率0.86）。根拠として、α帯域の相対パワーは0.38でした。注意点：これは状態の目安であり、医療診断ではありません。
+結論：「安静」と判定されました（モデルのスコア0.86）。根拠として、α帯域の相対パワーは0.38でした。注意点：これは状態の目安であり、医療診断ではありません。
 チェック: OK
 （プロンプト長: 864文字）
 
 === borderline / 断定度=weak ===
-結論：判断が難しい区間です（最上位は「安静」で確率0.52）。根拠として、α帯域の相対パワーは0.38でした。注意点：もう少し長く計測すると判定しやすくなります。
+結論：判断が難しい区間です（最上位は「安静」でモデルのスコア0.52）。根拠として、α帯域の相対パワーは0.38でした。注意点：もう少し長く計測すると判定しやすくなります。
 チェック: OK
 （プロンプト長: 864文字）
 
