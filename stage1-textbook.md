@@ -233,7 +233,7 @@ print(len(raw_eeg.ch_names))   # チャンネル数
 電極の配置も確認できます。
 
 ```python
-raw_eeg.plot_sensors(ch_names=True)
+raw_eeg.plot_sensors(show_names=True)
 ```
 
 ---
@@ -244,8 +244,10 @@ raw_eeg.plot_sensors(ch_names=True)
 
 ```python
 # 波形をプロット（10秒分を表示）
-raw_eeg.plot(duration=10, n_channels=20)
+raw_eeg.plot(duration=10, n_channels=20);
 ```
+
+なお、Notebookではセルの最後の式の戻り値が自動表示されるため、`.plot(...)` の行末にセミコロン `;` を付けないと同じ図が2つ表示されます。図が2つ出ても内容は同じもので、違いはありません。このテキストでは図を表示する行の末尾に `;` を付けています。
 
 見るポイント：
 
@@ -255,8 +257,12 @@ raw_eeg.plot(duration=10, n_channels=20)
 
 額と後頭部だけを取り出して比べると、違いが分かりやすくなります。
 
+このとき、波形が上下に重なって見にくい場合は、縦軸のスケールを広げてください。`scalings=dict(eeg=100e-6)` は「100マイクロボルトを1目盛りの大きさにする」という指定です。このデータは未フィルタで振幅が大きい（標準偏差で約70マイクロボルト）ため、既定のスケールでは波形がはみ出して重なってしまいます。数値を大きくするほど波形は小さく表示されます。
+
+なお、図の上に `For automatic theme detection, "darkdetect" has to be installed!` と出ることがありますが、これは表示テーマの自動判定に関する案内で、波形表示には影響ありません。消したい場合は `uv pip install darkdetect` を実行してください。
+
 ```python
-raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10)
+raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));
 ```
 
 ### 3.2 開眼と閉眼でα波を比べる
@@ -265,8 +271,8 @@ raw_eeg.copy().pick(["Fp1", "Fp2", "O1", "O2"]).plot(duration=10)
 開眼と閉眼の後頭部波形を見比べてみましょう。
 
 ```python
-raw_open.copy().pick(["O1", "O2"]).plot(duration=10)    # 開眼
-raw_closed.copy().pick(["O1", "O2"]).plot(duration=10)  # 閉眼
+raw_open.copy().pick(["O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));    # 開眼
+raw_closed.copy().pick(["O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));  # 閉眼
 ```
 
 閉眼の方が、規則的な波（α波）が目立つはずです。
