@@ -14,6 +14,13 @@ Kaggleでの機械学習の基礎を土台に、信号処理と脳波の基礎�
 - [第5段階テキスト：LLM連携](stage5-textbook.md) — 判定はML、説明はLLM。JSON受け渡しと不確実性の扱い
 - [第6段階テキスト：ポートフォリオ化](stage6-textbook.md) — GitHub公開、README、デバイス連携デモ
 
+- [第1段階 練習問題 解答例](stage1-answers.md)
+- [第2段階 練習問題 解答例](stage2-answers.md)
+- [第3段階 練習問題 解答例](stage3-answers.md)
+- [第4段階 練習問題 解答例](stage4-answers.md)
+- [第5段階 練習問題 解答例](stage5-answers.md)
+- [第6段階 練習問題 解答例](stage6-answers.md)
+
 - [付録：脳波データのファイル形式とファイル名](appendix-file-formats.md) — EDF形式と `S001R01.edf` のようなファイル名の読み方
 
 ## 環境

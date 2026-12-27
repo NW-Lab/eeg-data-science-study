@@ -388,7 +388,7 @@ print("フィルタ後 標準偏差(uV):", raw_filt.copy().pick(["O1", "O2"]).ge
 ### 解答のヒント
 
 1. `raw_eeg.info` と `len(raw_eeg.ch_names)` を使う
-2. `raw_eeg.copy().pick("Fp1").plot()`。まばたきは50マイクロボルトを超えることが多い
+2. `raw_eeg.copy().pick("Fp1").plot(scalings=dict(eeg=100e-6));`。まばたきは50マイクロボルトを超えることが多い
 3. 後頭部はα波（8〜13Hz）が強く、比較的規則的な波になる
 4. 閉眼安静では後頭部のα波が増える。PSDでは8〜13Hz付近の山で確認できる
 5. ドリフトと高周波のギザギザが消える
