@@ -313,14 +313,16 @@ def check_response(response: str, result: dict) -> list:
     for word in FORBIDDEN:
         if word in response:
             problems.append(f"禁止表現: {word}")
-    # 応答中の数値がJSON由来かどうか（小数2桁の数値を照合）
-    allowed = {f"{p:.2f}" for p in result["prediction"]["probabilities"].values()}
-    allowed |= {f"{v:.2f}" for v in
-                result["features"]["relative_band_power"].values()}
-    allowed.add(f"{result['features']['alpha_beta_ratio']:.2f}")  # α/β比も根拠として渡す値
-    for num in re.findall(r"\d+\.\d{2}", response):
-        if num not in allowed:
-            problems.append(f"JSONにない数値: {num}")
+    # 応答中の数値がJSON由来かどうか（符号・小数・指数・百分率を含む数値全体を照合）
+    allowed_values = list(result["prediction"]["probabilities"].values())
+    allowed_values += list(result["features"]["relative_band_power"].values())
+    allowed_values.append(result["features"]["alpha_beta_ratio"])  # α/β比も根拠として渡す値
+    for num, percent in re.findall(r"(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(%?)", response):
+        value = float(num) / 100 if percent else float(num)  # 百分率は換算して照合
+        # 応答は小数2桁表示を前提に、丸めた値と一致するかを見る
+        if not any(abs(round(value, 2) - round(a, 2)) < 1e-9 and
+                   (value >= 0) == (a >= 0) for a in allowed_values):
+            problems.append(f"JSONにない数値: {num}{percent}")
     if decide_assertion(result) == "abstain" and "保留" not in response:
         problems.append("判定保留のはずなのに保留と書かれていない")
     return problems
