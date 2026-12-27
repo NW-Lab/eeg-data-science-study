@@ -398,6 +398,7 @@ def make_payload(label, probabilities, alpha_ratio, quality_flags, timestamp):
     top_label = max(probabilities, key=probabilities.get)
     assert label == top_label, "labelが最上位確率と一致しない"
     assert abs(sum(probabilities.values()) - 1.0) < 1e-6, "確率の合計が1でない"
+    assert all(0.0 <= p <= 1.0 for p in probabilities.values()), "確率が範囲外"  # 合計だけでは -0.1 と 1.1 の組を見逃す
     prob = probabilities[label]
     return {
         "schema_version": "1.0",
