@@ -233,7 +233,7 @@ print(len(raw_eeg.ch_names))   # チャンネル数
 電極の配置も確認できます。
 
 ```python
-raw_eeg.plot_sensors(show_names=True)
+raw_eeg.plot_sensors(show_names=True);
 ```
 
 ---
@@ -244,7 +244,7 @@ raw_eeg.plot_sensors(show_names=True)
 
 ```python
 # 波形をプロット（10秒分を表示）
-raw_eeg.plot(duration=10, n_channels=20);
+raw_eeg.plot(duration=10, n_channels=20, scalings=dict(eeg=100e-6));
 ```
 
 なお、Notebookではセルの最後の式の戻り値が自動表示されるため、`.plot(...)` の行末にセミコロン `;` を付けないと同じ図が2つ表示されます。図が2つ出ても内容は同じもので、違いはありません。このテキストでは図を表示する行の末尾に `;` を付けています。
@@ -289,8 +289,8 @@ raw_closed.copy().pick(["O1", "O2"]).filter(8, 13).plot(duration=10, scalings=di
 
 ```python
 # 予告：周波数ごとのパワー（第2段階で詳しく学ぶ）
-raw_open.copy().pick(["O1", "O2"]).compute_psd(fmin=1, fmax=40).plot()
-raw_closed.copy().pick(["O1", "O2"]).compute_psd(fmin=1, fmax=40).plot()
+raw_open.copy().pick(["O1", "O2"]).compute_psd(fmin=1, fmax=40).plot();
+raw_closed.copy().pick(["O1", "O2"]).compute_psd(fmin=1, fmax=40).plot();
 ```
 
 閉眼の方で、8〜13Hz付近に山（α波のピーク）が現れるか確認してみてください。
@@ -327,10 +327,17 @@ print("標準偏差（マイクロボルト）:", data.std() * 1e6)
 
 ```python
 raw_filt = raw_eeg.copy().filter(l_freq=1, h_freq=40)
-raw_filt.plot(duration=10, n_channels=20)
+raw_filt.plot(duration=10, n_channels=20, scalings=dict(eeg=100e-6));
 ```
 
-フィルタ前と比べて、波形がすっきりして見えるはずです。
+ただし、20チャンネルを一度に表示すると、フィルタ後でも波形同士が重なって見にくいままです。フィルタの効果は、同じチャンネル・同じスケールで前後を比べると分かります。
+
+```python
+raw_eeg.copy().pick(["O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));        # フィルタ前
+raw_filt.copy().pick(["O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));       # フィルタ後
+```
+
+フィルタで消えるのは、ゆっくりしたうねり（ドリフト）と細かいギザギザ（高周波ノイズ）です。α波など1〜40Hzの範囲にある脳波そのものは残るので、波形が平らになるわけではありません。「すっきり」とは、ベースラインのうねりがなくなり、波の形が見やすくなる、という意味です。
 
 ---
 
