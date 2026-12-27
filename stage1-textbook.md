@@ -275,7 +275,16 @@ raw_open.copy().pick(["O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));
 raw_closed.copy().pick(["O1", "O2"]).plot(duration=10, scalings=dict(eeg=100e-6));  # 閉眼
 ```
 
-閉眼の方が、規則的な波（α波）が目立つはずです。
+閉眼の方が振幅が大きく、波が密に見えるはずです。ただし、これは全周波数が混ざった生波形なので、α波そのものの形は目では判別しにくいのが正直なところです。
+
+α波だけを取り出して見ると違いがはっきりします。8〜13Hzのバンドパスフィルタをかけてから表示してください。
+
+```python
+raw_open.copy().pick(["O1", "O2"]).filter(8, 13).plot(duration=10, scalings=dict(eeg=50e-6));    # 開眼・α帯域のみ
+raw_closed.copy().pick(["O1", "O2"]).filter(8, 13).plot(duration=10, scalings=dict(eeg=50e-6));  # 閉眼・α帯域のみ
+```
+
+閉眼の方が、約0.1秒周期（10Hz前後）の規則的な波が大きく現れます。これが「目を閉じると後頭部でα波が強くなる」という現象です。周波数ごとに分解して数値で比べる方法は、第4章のPSDで扱います。
 周波数ごとの強さで確かめる方法（PSD）は第2段階で学びますが、先に体験だけしておくこともできます。
 
 ```python
