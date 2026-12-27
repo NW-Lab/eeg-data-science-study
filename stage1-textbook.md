@@ -176,9 +176,19 @@ Windowsでも手順はほぼ同じです。違いは次の3点だけです。
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-2. **仮想環境の有効化**：`source .venv/bin/activate` の代わりに次を使います
+2. **フォルダ作成と仮想環境の有効化**：Windows標準のWindows PowerShell 5.1は `&&` に対応していないため、コマンドを別行に分けて実行します（PowerShell 7以上なら `&&` も使えます）
 
 ```powershell
+mkdir ~/eeg-study
+cd ~/eeg-study
+uv venv --python 3.12
+.venv\Scripts\activate
+```
+
+以後、ターミナルを開くたびの有効化も別行で実行します。
+
+```powershell
+cd ~/eeg-study
 .venv\Scripts\activate
 ```
 
