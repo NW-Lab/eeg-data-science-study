@@ -166,6 +166,30 @@ cd ~/eeg-study && source .venv/bin/activate
 
 パッケージを追加するときは、常に `pip install ...` ではなく `uv pip install ...` と読み替えます。
 
+#### Windowsの場合
+
+Windowsでも手順はほぼ同じです。違いは次の3点だけです。
+
+1. **uvのインストール**：PowerShellで次を実行します（Homebrewは使いません）
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+2. **仮想環境の有効化**：`source .venv/bin/activate` の代わりに次を使います
+
+```powershell
+.venv\Scripts\activate
+```
+
+3. **日本語フォント**：matplotlibの図で日本語ラベルを使う場合、Macの「Hiragino Sans」の代わりに「Yu Gothic」を指定します
+
+```python
+plt.rcParams["font.family"] = "Yu Gothic"  # Windows標準の日本語フォント
+```
+
+なお、WSL（Windows Subsystem for Linux）を使う場合は、Linuxとして扱えるのでMacとほぼ同じ手順（uvのインストールはcurl版、仮想環境の有効化は `source .venv/bin/activate`）で進められます。ただしWSL内には日本語フォントが入っていないことが多いので、その場合は図のラベルを英語にするか、日本語フォント（fonts-noto-cjkなど）を追加インストールしてください。
+
 ### 2.3 Notebookの起動と動作確認
 
 演習はNotebook（JupyterLab）で行います。波形やグラフを表示しながら、少しずつコードを変えて結果を確認できるためです。
@@ -364,7 +388,7 @@ print("フィルタ後 標準偏差(uV):", raw_filt.copy().pick(["O1", "O2"]).ge
 ### 解答のヒント
 
 1. `raw_eeg.info` と `len(raw_eeg.ch_names)` を使う
-2. `raw_eeg.copy().pick("Fp1").plot()`。まばたきは50マイクロボルトを超えることが多い
+2. `raw_eeg.copy().pick("Fp1").plot(scalings=dict(eeg=100e-6));`。まばたきは50マイクロボルトを超えることが多い
 3. 後頭部はα波（8〜13Hz）が強く、比較的規則的な波になる
 4. 閉眼安静では後頭部のα波が増える。PSDでは8〜13Hz付近の山で確認できる
 5. ドリフトと高周波のギザギザが消える
