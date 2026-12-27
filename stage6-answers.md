@@ -42,12 +42,21 @@
 ![図1：同じモデルでも評価方法で精度は変わる（第3段階の実測）](eeg-answers-figures-stage6/fig1-accuracy-by-evaluation.svg)
 
 ```python
-# セル1（問1）：図を表示する場合（行末のセミコロンで二重表示を防ぐ）
+# セル1（問1）：図を自分で描く場合（同梱ファイルに依存しない形）
 import matplotlib.pyplot as plt
 plt.rcParams["font.family"] = "Hiragino Sans"  # Mac標準（Windowsなら "Yu Gothic"）
 plt.rcParams["axes.unicode_minus"] = False
-img = plt.imread("eeg-answers-figures-stage6/fig1-accuracy-by-evaluation.png")
-plt.figure(figsize=(8.6, 4.8)); plt.imshow(img); plt.axis("off"); plt.show();
+
+labels = ["被験者分割\nロジスティック回帰", "被験者分割\nRandom Forest",
+          "ランダム分割\nロジスティック回帰", "ランダム分割\nRandom Forest"]
+scores = [0.695, 0.697, 0.858, 0.915]  # 第3段階の実測値
+colors = ["tab:blue", "tab:blue", "tab:gray", "tab:gray"]
+plt.figure(figsize=(8.6, 4.8))
+plt.bar(labels, scores, color=colors)
+plt.axhline(0.5, color="k", linestyle="--", linewidth=0.8)  # 偶然の水準
+plt.ylim(0, 1.0); plt.ylabel("精度")
+plt.title("同じモデルでも評価方法で精度は変わる")
+plt.tight_layout(); plt.show();
 ```
 
 ---
