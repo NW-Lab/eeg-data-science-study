@@ -42,12 +42,21 @@
 ![図1：同じモデルでも評価方法で精度は変わる（第3段階の実測）](eeg-answers-figures-stage6/fig1-accuracy-by-evaluation.svg)
 
 ```python
-# セル1（問1）：図を表示する場合（行末のセミコロンで二重表示を防ぐ）
+# セル1（問1）：図を自分で描く場合（同梱ファイルに依存しない形）
 import matplotlib.pyplot as plt
 plt.rcParams["font.family"] = "Hiragino Sans"  # Mac標準（Windowsなら "Yu Gothic"）
 plt.rcParams["axes.unicode_minus"] = False
-img = plt.imread("eeg-answers-figures-stage6/fig1-accuracy-by-evaluation.png")
-plt.figure(figsize=(8.6, 4.8)); plt.imshow(img); plt.axis("off"); plt.show();
+
+labels = ["被験者分割\nロジスティック回帰", "被験者分割\nRandom Forest",
+          "ランダム分割\nロジスティック回帰", "ランダム分割\nRandom Forest"]
+scores = [0.695, 0.697, 0.858, 0.915]  # 第3段階の実測値
+colors = ["tab:blue", "tab:blue", "tab:gray", "tab:gray"]
+plt.figure(figsize=(8.6, 4.8))
+plt.bar(labels, scores, color=colors)
+plt.axhline(0.5, color="k", linestyle="--", linewidth=0.8)  # 偶然の水準
+plt.ylim(0, 1.0); plt.ylabel("精度")
+plt.title("同じモデルでも評価方法で精度は変わる")
+plt.tight_layout(); plt.show();
 ```
 
 ---
@@ -299,7 +308,7 @@ https://physionet.org/content/eegmmidb/view-license/1.0.0/
 |---|---|
 | ライセンス | Open Data Commons Attribution License v1.0（ODC-By 1.0） |
 | 利用の範囲 | 出典表示（attribution）を条件に、データベースの共有・改変・利用が認められる。商用利用も含まれる |
-| 再配布 | ライセンスの条件（ライセンス本文またはURIの添付、著作権・ライセンス表示の保持、派生データベースも同ライセンスで提供すること等）を満たせば可能。成果物（図・表など）を公開する場合は、データの出典とライセンスが分かる表示を付ける |
+| 再配布 | ライセンスの条件（ライセンス本文またはURIの添付、著作権・ライセンス表示の保持など）を満たせば可能。ODC-Byは出典表示（Attribution）が条件のライセンスで、派生物を同一ライセンスにするShare-Alike条件はありません（それはODbLの条件です）。ライセンス4.4節は、元データのライセンスが受領者にも提供されるという規定で、独自に追加した部分まで同じライセンスにする義務ではありません。成果物（図・表など）を公開する場合は、データの出典とライセンスが分かる表示を付ける |
 | 引用 | 下記の3点（データセット自体、元の論文、PhysioNetの標準引用）が公式ページで求められている |
 
 ただし、再配布が条件付きで可能でも、**ポートフォリオのリポジトリにデータ本体を含めない**のが基本です（テキスト2.7節）。容量、規約変更への追随、出典の明確さの点で、取得手順と出典リンクを示し、読み手が各自取得する形（MNE-Pythonの `eegbci.load_data` による自動取得）が安全です。
@@ -389,6 +398,7 @@ def make_payload(label, probabilities, alpha_ratio, quality_flags, timestamp):
     top_label = max(probabilities, key=probabilities.get)
     assert label == top_label, "labelが最上位確率と一致しない"
     assert abs(sum(probabilities.values()) - 1.0) < 1e-6, "確率の合計が1でない"
+    assert all(0.0 <= p <= 1.0 for p in probabilities.values()), "確率が範囲外"  # 合計だけでは -0.1 と 1.1 の組を見逃す
     prob = probabilities[label]
     return {
         "schema_version": "1.0",
@@ -425,10 +435,10 @@ for payload in cases:
 期待される結果（実測、2026-12-27に実行確認）：
 
 ```text
-clear (388 bytes) {"schema_version": "1.0", "label": "eyes_closed", "label_ja": "閉眼・α波優位", "probability": 0.82, "probabilities": {"eyes_open": 0.18, "eyes_closed": 0.82}, "display_state": "clear", "alpha_power_ratio": 3.4, "quality_flags": [], "window_sec": 4, "model": {"name": "eeg-eyes-logreg", "version": "0.1.0", "probability_calibrated": False}, "timestamp": "2026-12-27T21:00:00+09:00"}
-cautious (391 bytes) {"schema_version": "1.0", "label": "eyes_closed", "label_ja": "閉眼・α波優位", "probability": 0.65, "probabilities": {"eyes_open": 0.35, "eyes_closed": 0.65}, "display_state": "cautious", "alpha_power_ratio": 1.6, "quality_flags": [], "window_sec": 4, "model": {"name": "eeg-eyes-logreg", "version": "0.1.0", "probability_calibrated": False}, "timestamp": "2026-12-27T21:00:04+09:00"}
-abstain (374 bytes) {"schema_version": "1.0", "label": "eyes_open", "label_ja": "開眼", "probability": 0.55, "probabilities": {"eyes_open": 0.55, "eyes_closed": 0.45}, "display_state": "abstain", "alpha_power_ratio": 1.1, "quality_flags": [], "window_sec": 4, "model": {"name": "eeg-eyes-logreg", "version": "0.1.0", "probability_calibrated": False}, "timestamp": "2026-12-27T21:00:08+09:00"}
-abstain (413 bytes) {"schema_version": "1.0", "label": "eyes_closed", "label_ja": "閉眼・α波優位", "probability": 0.95, "probabilities": {"eyes_open": 0.05, "eyes_closed": 0.95}, "display_state": "abstain", "alpha_power_ratio": 4.2, "quality_flags": ["筋電ノイズ多め"], "window_sec": 4, "model": {"name": "eeg-eyes-logreg", "version": "0.1.0", "probability_calibrated": False}, "timestamp": "2026-12-27T21:00:12+09:00"}
+clear (387 bytes) {"schema_version": "1.0", "label": "eyes_closed", "label_ja": "閉眼・α波優位", "probability": 0.82, "probabilities": {"eyes_open": 0.18, "eyes_closed": 0.82}, "display_state": "clear", "alpha_power_ratio": 3.4, "quality_flags": [], "window_sec": 4, "model": {"name": "eeg-eyes-logreg", "version": "0.1.0", "probability_calibrated": false}, "timestamp": "2026-12-27T21:00:00+09:00"}
+cautious (390 bytes) {"schema_version": "1.0", "label": "eyes_closed", "label_ja": "閉眼・α波優位", "probability": 0.65, "probabilities": {"eyes_open": 0.35, "eyes_closed": 0.65}, "display_state": "cautious", "alpha_power_ratio": 1.6, "quality_flags": [], "window_sec": 4, "model": {"name": "eeg-eyes-logreg", "version": "0.1.0", "probability_calibrated": false}, "timestamp": "2026-12-27T21:00:04+09:00"}
+abstain (373 bytes) {"schema_version": "1.0", "label": "eyes_open", "label_ja": "開眼", "probability": 0.55, "probabilities": {"eyes_open": 0.55, "eyes_closed": 0.45}, "display_state": "abstain", "alpha_power_ratio": 1.1, "quality_flags": [], "window_sec": 4, "model": {"name": "eeg-eyes-logreg", "version": "0.1.0", "probability_calibrated": false}, "timestamp": "2026-12-27T21:00:08+09:00"}
+abstain (412 bytes) {"schema_version": "1.0", "label": "eyes_closed", "label_ja": "閉眼・α波優位", "probability": 0.95, "probabilities": {"eyes_open": 0.05, "eyes_closed": 0.95}, "display_state": "abstain", "alpha_power_ratio": 4.2, "quality_flags": ["筋電ノイズ多め"], "window_sec": 4, "model": {"name": "eeg-eyes-logreg", "version": "0.1.0", "probability_calibrated": false}, "timestamp": "2026-12-27T21:00:12+09:00"}
 ```
 
 ### 解説
@@ -455,7 +465,7 @@ abstain (413 bytes) {"schema_version": "1.0", "label": "eyes_closed", "label_ja"
 ## 背景：開眼／閉眼とα波、そして「精度」の落とし穴
 ## 手順1：環境構築（Python 3.12＋uv）とPhysioNetデータの取得
 ## 手順2：帯域パワー特徴量とロジスティック回帰
-## 結果：ランダム分割0.86〜0.92 vs 被験者分割0.695
+## 結果：同じモデルでも評価方法で精度は変わる（0.858→0.695）
 ## なぜ水増しされるのか：同じ人のエポックが訓練とテストに分かれる仕組み
 ## 詰まった点・失敗：最初は92%を信じてしまった話
 ## まとめと次：評価の正直さがポートフォリオになる
@@ -464,7 +474,7 @@ abstain (413 bytes) {"schema_version": "1.0", "label": "eyes_closed", "label_ja"
 
 冒頭3行の下書き例（5.3節の型：何をしたか、結果は何か、対象読者は誰か）：
 
-> PhysioNetの公開脳波データで開眼／閉眼分類を作ったところ、評価方法を変えるだけで精度が0.92から0.695まで下がりました。原因は、同じ被験者のデータが訓練とテストの両方に入る「リーク」です。脳波や生体信号の機械学習を始めた人向けに、再現コード付きで仕組みを説明します。
+> PhysioNetの公開脳波データで開眼／閉眼分類を作ったところ、同じロジスティック回帰でも、評価方法を変えるだけで精度が0.858から0.695まで下がりました。原因は、同じ被験者のデータが訓練とテストの両方に入る「リーク」です。脳波や生体信号の機械学習を始めた人向けに、再現コード付きで仕組みを説明します。
 
 ### 解説
 

@@ -30,6 +30,7 @@ def kl_divergence(p, q, eps=1e-15):
     q = np.asarray(q, dtype=float)
     p = p / p.sum()
     q = np.clip(q / q.sum(), eps, 1.0)  # ゼロ予測を避ける
+    q = q / q.sum()                     # クリップ後は合計1に再正規化する
     mask = p > 0                          # p=0 の項は0として扱う
     return float(np.sum(p[mask] * np.log(p[mask] / q[mask])))
 
@@ -67,8 +68,8 @@ KL(p||q1) = 0.0
 KL(p||q2) = 12.865
 eps=1e-15 のとき KL(p||q2) = 12.865
 eps=1e-07 のとき KL(p||q2) = 5.497
-eps=0.001 のとき KL(p||q2) = 1.813
-eps=0.01 のとき KL(p||q2) = 0.892
+eps=0.001 のとき KL(p||q2) = 1.818
+eps=0.01 のとき KL(p||q2) = 0.941
 ```
 
 ### 解説
